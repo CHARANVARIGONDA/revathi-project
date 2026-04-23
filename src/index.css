@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased font-serif; /* We will define a clean font in tailwind config */
+    /* Alternatively, the user is already loading 'Inter' font in index.html, so we don't need font-serif if we configure Tailwind to use Inter by default */
+  }
+}
+
+@layer utilities {
+  /* Hidden scrollbar but scrollable if needed */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+}
