@@ -216,7 +216,7 @@ const PaymentModal = ({ isOpen, onClose, service }) => {
                 ) : (
                   <div className="space-y-4 text-center py-4">
                     <div className="w-32 h-32 bg-slate-100 mx-auto rounded-xl flex items-center justify-center p-2 mb-2 border border-slate-200">
-                       <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" alt="QR" className="w-full h-full opacity-50" />
+                       <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" alt="QR" className="w-full h-full" />
                     </div>
                     <p className="text-sm text-slate-500">Scan QR or enter UPI ID below</p>
                     <input type="text" placeholder="example@upi" className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-center" />

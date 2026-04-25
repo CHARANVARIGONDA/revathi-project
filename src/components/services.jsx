@@ -7,7 +7,16 @@ import PaymentModal from "./PaymentModal";
 function Services() {
     const [services, setservices] = useState([]);
     const [loading, setLoading] = useState(true);
-    
+    const [manualImageUrls, _setManualImageUrls] = useState({
+        depression: 'https://plus.unsplash.com/premium_photo-1690418709056-fd0f36e2eb45?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8ZGVwcmVzc2lvbiUyMGNvdW5zZWxsaW5nJTIwaW1hZ2VzfGVufDB8fDB8fHww',
+        anxiety: 'https://media.istockphoto.com/id/1435001168/photo/a-teen-girl-in-psychotherapy.webp?a=1&b=1&s=612x612&w=0&k=20&c=4rv9BoKVy7HNlwZ7xRwlx2I3r6Yte1BWgAAa16eHqxk=',
+        relationship: 'https://images.unsplash.com/photo-1534630103086-5b1c106f74e0?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MTR8fHJlbGF0aW9uc2hpcCUyMGNvdW5zZWxsaW5nJTIwaW1hZ2VzfGVufDB8fDB8fHww',
+        grief: 'https://plus.unsplash.com/premium_photo-1669635062506-50d1c0577f75?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8OXx8c3RyZXNzfGVufDB8fDB8fHww',
+        addiction: 'https://images.unsplash.com/photo-1620302044732-9e2161517ecd?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8YWRkaWN0aW9ufGVufDB8fDB8fHww',
+        trauma: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8dHJhdW1hfGVufDB8fDB8fHww'
+    });
+    // If the default images are not right, paste your own URLs here.
+    // Example: { depression: 'https://...', anxiety: 'https://...', relationship: 'https://...' }
     // Payment Modal State
     const [selectedService, setSelectedService] = useState(null);
     const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -83,6 +92,7 @@ function Services() {
                             <ServiceCard 
                                 key={service.id} 
                                 service={service} 
+                                manualImageUrls={manualImageUrls}
                                 onBookNow={handleBookNow} 
                             />
                         ))}

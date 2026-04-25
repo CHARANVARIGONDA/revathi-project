@@ -7,10 +7,6 @@ const BookingInfo = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('available'); // 'available' or 'booked'
 
-  useEffect(() => {
-    fetchSlots();
-  }, []);
-
   const fetchSlots = async () => {
     try {
       const response = await fetch("http://localhost:3000/slots");
@@ -22,6 +18,10 @@ const BookingInfo = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchSlots();
+  }, []);
 
   const availableSlots = slots.filter(slot => !slot.booked);
   const bookedSlots = slots.filter(slot => slot.booked);
@@ -124,17 +124,17 @@ const BookingInfo = () => {
                   </motion.div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {availableSlots.map((slot, idx) => (
+                    {availableSlots.map((slot) => (
                       <motion.div
                         key={slot.id}
                         variants={itemVariants}
-                        className="bg-white border-2 border-green-200 rounded-2xl p-6 shadow-sm hover:shadow-lg hover:border-green-400 transition-all group"
+                        className="bg-white border-2 border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-lg hover:border-yellow-400 transition-all group"
                       >
                         <div className="flex items-start justify-between mb-4">
-                          <div className="bg-green-100 p-3 rounded-xl">
-                            <Clock size={24} className="text-green-600" />
+                          <div className="bg-yellow-100 p-3 rounded-xl">
+                            <Clock size={24} className="text-yellow-600" />
                           </div>
-                          <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full">AVAILABLE</span>
+                          <span className="px-3 py-1 bg-yellow-100 text-yellow-700 text-xs font-bold rounded-full">AVAILABLE</span>
                         </div>
                         
                         <div className="mb-6">
@@ -144,7 +144,7 @@ const BookingInfo = () => {
 
                         <a
                           href="/services"
-                          className="w-full bg-green-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-green-600/20 hover:bg-green-700 hover:shadow-green-600/40 transition-all text-center block group-hover:scale-105"
+                          className="w-full bg-yellow-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-yellow-600/20 hover:bg-yellow-700 hover:shadow-yellow-600/40 transition-all text-center block group-hover:scale-105"
                         >
                           Book Now
                         </a>
@@ -173,7 +173,7 @@ const BookingInfo = () => {
                   </motion.div>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {bookedSlots.map((slot, idx) => (
+                    {bookedSlots.map((slot) => (
                       <motion.div
                         key={slot.id}
                         variants={itemVariants}

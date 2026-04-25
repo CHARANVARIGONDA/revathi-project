@@ -1,93 +1,217 @@
-import express from "express";
-import mongoose from "mongoose";
-import cors from "cors";
+import express from 'express';
+import cors from 'cors';
+
 const app = express();
+const PORT = 3000;
+
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-const servicesData = [
-    {
-        id: 1,
-        name: "Individual Therapy",
-        description: "A one-on-one session focused on understanding your thoughts, emotions, and personal challenges to improve mental well-being.",
-        price: 1000,
-        duration: 60,
-        image: "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-        id: 2,
-        name: "Career Counselling",
-        description: "Helps you gain clarity on career paths, set goals, and make confident decisions about your future.",
-        price: 800,
-        duration: 45,
-        image: "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-        id: 3,
-        name: "Depression Counselling",
-        description: "Provides support for dealing with low mood, lack of motivation, and emotional struggles in a safe and understanding space.",
-        price: 1100,
-        duration: 60,
-        image: "https://images.unsplash.com/photo-1544027993-37dbfe43562a?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-        id: 4,
-        name: "Anxiety Counselling",
-        description: "Helps manage anxiety, panic, and overthinking through practical techniques and guided support.",
-        price: 900,
-        duration: 45,
-        image: "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-        id: 5,
-        name: "Relationship Counselling",
-        description: "Improves communication, resolves conflicts, and helps build stronger and healthier relationships.",
-        price: 1400,
-        duration: 60,
-        image: "https://images.unsplash.com/photo-1516585427167-9f4af9627e6c?auto=format&fit=crop&w=800&q=80"
-    },
-    {
-        id: 6,
-        name: "Couples Counselling",
-        description: "Designed for couples to work through challenges, improve understanding, and strengthen their bond together.",
-        price: 1600,
-        duration: 60,
-        image: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80"
-    }
+// ============ IN-MEMORY STORAGE ============
+// Using in-memory storage instead of MongoDB for simplicity
+let bookings = [
+  {
+    id: '1',
+    slotId: 'slot-1',
+    name: 'Priya S.',
+    email: 'priya@example.com',
+    serviceId: 'anxiety',
+    time: '10:00 AM',
+    date: new Date().toISOString().split('T')[0],
+    createdAt: new Date()
+  },
+  {
+    id: '2',
+    slotId: 'slot-4',
+    name: 'Arjun M.',
+    email: 'arjun@example.com',
+    serviceId: 'depression',
+    time: '02:00 PM',
+    date: new Date().toISOString().split('T')[0],
+    createdAt: new Date()
+  }
 ];
 
-app.get("/services", (req, res) => {
-    res.json(servicesData);
-});
+let bookingIdCounter = 3;
 
-// In-memory master schedule for the therapist
-let timeSlots = [
-    { id: "slot-1", time: "09:00 AM", booked: false, bookedBy: null },
-    { id: "slot-2", time: "10:30 AM", booked: false, bookedBy: null },
-    { id: "slot-3", time: "12:00 PM", booked: true, bookedBy: "John Doe" },
-    { id: "slot-4", time: "02:30 PM", booked: false, bookedBy: null },
-    { id: "slot-5", time: "04:00 PM", booked: false, bookedBy: null },
-    { id: "slot-6", time: "05:30 PM", booked: false, bookedBy: null }
+// ============ HARDCODED DATA ============
+
+const services = [
+  {
+    id: 'depression',
+    name: 'Depression Counselling',
+    duration: 60,
+    price: 2000,
+    description: 'Professional help for managing depression with proven techniques',
+    image: 'https://source.unsplash.com/featured/800x600/?depression,therapy&sig=11'
+  },
+  {
+    id: 'anxiety',
+    name: 'Anxiety Counselling',
+    duration: 45,
+    price: 1500,
+    description: 'Specialized anxiety management and coping strategies',
+    image: 'https://source.unsplash.com/featured/800x600/?anxiety,calm&sig=22'
+  },
+  {
+    id: 'relationship',
+    name: 'Relationship Issues',
+    duration: 60,
+    price: 2000,
+    description: 'Guidance for relationship conflicts and communication',
+    image: 'https://source.unsplash.com/featured/800x600/?couple,relationship&sig=33'
+  },
+  {
+    id: 'grief',
+    name: 'Grief Counselling',
+    duration: 60,
+    price: 2000,
+    description: 'Support through loss and emotional healing',
+    image: 'https://source.unsplash.com/featured/800x600/?grief,support&sig=44'
+  },
+  {
+    id: 'addiction',
+    name: 'Addiction Support',
+    duration: 60,
+    price: 2000,
+    description: 'Recovery and rehabilitation guidance',
+    image: 'https://source.unsplash.com/featured/800x600/?addiction,recovery&sig=55'
+  },
+  {
+    id: 'trauma',
+    name: 'Trauma Therapy',
+    duration: 60,
+    price: 2500,
+    description: 'Trauma-focused cognitive behavioral therapy',
+    image: 'https://source.unsplash.com/featured/800x600/?trauma,healing&sig=66'
+  }
 ];
 
-app.get("/slots", (req, res) => {
-    res.json(timeSlots);
-});
+// Time slots (today)
+const timeSlots = [
+  '09:00 AM',
+  '10:00 AM',
+  '11:00 AM',
+  '12:00 PM',
+  '02:00 PM',
+  '03:00 PM',
+  '04:00 PM',
+  '05:00 PM'
+];
 
-app.post("/book", (req, res) => {
-    const { slotId, name, email, serviceId } = req.body;
+// ============ HELPER FUNCTIONS ============
+
+const getSlots = () => {
+  return timeSlots.map((time, idx) => {
+    const booking = bookings.find(b => b.time === time);
     
-    // Find and update the slot
-    const slotIndex = timeSlots.findIndex(s => s.id === slotId);
-    if (slotIndex !== -1 && !timeSlots[slotIndex].booked) {
-        timeSlots[slotIndex].booked = true;
-        timeSlots[slotIndex].bookedBy = name;
-        res.json({ success: true, message: "Slot booked successfully", slot: timeSlots[slotIndex] });
-    } else {
-        res.status(400).json({ success: false, message: "Slot is already booked or not found" });
-    }
+    return {
+      id: `slot-${idx}`,
+      time: time,
+      booked: !!booking,
+      bookedBy: booking ? booking.name : null
+    };
+  });
+};
+
+// ============ ROUTES ============
+
+// Health Check
+app.get('/health', (req, res) => {
+  res.json({ status: '✅ Server is running' });
 });
 
-app.listen(3000, () => {
-    console.log("Server started on port 3000");
+// Get all services
+app.get('/services', (req, res) => {
+  res.json(services);
 });
+
+// Get all slots
+app.get('/slots', (req, res) => {
+  const slots = getSlots();
+  res.json(slots);
+});
+
+// Book a session
+app.post('/book', (req, res) => {
+  try {
+    const { slotId, name, email, serviceId } = req.body;
+
+    // Validate input
+    if (!slotId || !name || !email || !serviceId) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'Missing required fields' 
+      });
+    }
+
+    // Get current slots
+    const slots = getSlots();
+    const selectedSlot = slots.find(s => s.id === slotId);
+
+    // Check if slot is already booked
+    if (selectedSlot.booked) {
+      return res.status(400).json({ 
+        success: false, 
+        message: 'This slot is already booked' 
+      });
+    }
+
+    // Create new booking
+    const newBooking = {
+      id: String(bookingIdCounter++),
+      slotId,
+      name,
+      email,
+      serviceId,
+      time: selectedSlot.time,
+      date: new Date().toISOString().split('T')[0],
+      createdAt: new Date()
+    };
+
+    bookings.push(newBooking);
+
+    res.json({ 
+      success: true, 
+      message: 'Booking confirmed!',
+      booking: newBooking
+    });
+  } catch (err) {
+    console.error('Booking error:', err);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Booking failed: ' + err.message 
+    });
+  }
+});
+
+// Get all bookings
+app.get('/bookings', (req, res) => {
+  res.json(bookings);
+});
+
+// Delete a booking (admin)
+app.delete('/bookings/:id', (req, res) => {
+  try {
+    bookings = bookings.filter(b => b.id !== req.params.id);
+    res.json({ success: true, message: 'Booking deleted' });
+  } catch (error) {
+    console.error('Booking delete error:', error);
+    res.status(500).json({ error: 'Failed to delete booking' });
+  }
+});
+
+// ============ START SERVER ============
+
+app.listen(PORT, () => {
+  console.log(`
+╔════════════════════════════════════════╗
+║   🎯 Booking Server Started            ║
+║   🔗 http://localhost:${PORT}           ║
+║   📱 API Ready for Frontend             ║
+╚════════════════════════════════════════╝
+  `);
+});
+
+export default app;

@@ -1,7 +1,20 @@
 import { motion } from 'framer-motion';
 import { Clock, IndianRupee } from 'lucide-react';
 
-const ServiceCard = ({ service, onBookNow }) => {
+const fallbackServiceImage = 'https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=800&q=80';
+const serviceImageFallbacks = {
+  'Depression Counselling': 'https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=800&q=80',
+  'Anxiety Counselling': 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80',
+  'Relationship Issues': 'https://images.unsplash.com/photo-1516685018646-5492645812c9?auto=format&fit=crop&w=800&q=80',
+  'Trauma Therapy': 'https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?auto=format&fit=crop&w=800&q=80'
+};
+
+const ServiceCard = ({ service, manualImageUrls, onBookNow }) => {
+  const imageSrc = manualImageUrls?.[service.id] || service.image || serviceImageFallbacks[service.name] || fallbackServiceImage;
+  const handleImageError = (e) => {
+    e.target.src = fallbackServiceImage;
+  };
+
   return (
     <motion.div
       whileHover={{ y: -10 }}
@@ -12,9 +25,11 @@ const ServiceCard = ({ service, onBookNow }) => {
           initial={{ scale: 1.1 }}
           whileHover={{ scale: 1 }}
           transition={{ duration: 0.5 }}
-          src={service.image} 
-          alt={service.name} 
-          className="w-full h-full object-cover"
+          src={imageSrc} 
+          alt={service.name || 'Service image'} 
+          className="w-full h-full object-cover bg-slate-200"
+          onError={handleImageError}
+          loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
         <div className="absolute bottom-4 left-4 right-4">
